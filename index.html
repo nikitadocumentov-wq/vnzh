@@ -282,4 +282,30 @@ try{if(typeof fbq==="function")fbq("trackCustom","LP_"+DG_V.toUpperCase()+"_View
 <script>function dgStk(e,c){try{if(typeof fbq==="function")fbq("trackCustom","LP_Sticky_Click",{ch:c});}catch(x){}return c==='wa'?openWA(e):openTG(e);}
 (function(){var s=document.getElementById('dgSticky'),c=document.querySelector('main.lp-wrap .lp-cta');if(!s||!c||!('IntersectionObserver' in window))return;
 new IntersectionObserver(function(en){s.classList.toggle('hide',en[0].isIntersecting)},{threshold:.9}).observe(c);})();</script>
+<script>
+/* Счёт нажатий WhatsApp/Telegram: шлёт помощнику код и канал, потом открывает чат как раньше */
+(function () {
+  var last = 0;
+  function dgPress(ch) {
+    try {
+      var now = Date.now();
+      if (now - last < 1500) return; // двойной клик не считаем
+      last = now;
+      fetch(DG.helper + '/press', {
+        method: 'POST', keepalive: true,
+        headers: { 'content-type': 'text/plain' },
+        body: JSON.stringify({ code: window.dgCode, ch: ch })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  ['openWA', 'openTG'].forEach(function (name) {
+    var orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function () {
+      dgPress(name === 'openWA' ? 'wa' : 'tg');
+      return orig.apply(this, arguments);
+    };
+  });
+})();
+</script>
 </body></html>
